@@ -23,13 +23,15 @@ from weather import (
                              ("Six:Seven", pytest.raises(ValueError)),
                              ("69", pytest.raises(ValueError)),
                              ("Skibidi", pytest.raises(ValueError)),
-                             (80, pytest.raises(ValueError))]
+                             (80, pytest.raises(ValueError))
+                             ]
 )
 def test_parse_time_regular_time(zahl, erwartet):
-    assert parse_time(zahl) == erwartet
-
-    with pytest.raises(ValueError):
-        assert parse_time("Skibidi")
+    if isinstance(erwartet, int):
+        assert parse_time(zahl) == erwartet
+    else:
+        with erwartet:
+            parse_time(zahl)
         
 
 @pytest.mark.parametrize("zahl, erwartet",[
@@ -41,10 +43,15 @@ def test_parse_time_regular_time(zahl, erwartet):
                          ("Köln;00:00;  ", pytest.raises(ValueError)),
                          ("1;2:00;3;4", pytest.raises(ValueError)),
                          ("Eins;3:00", pytest.raises(ValueError)),
-                         ("1;0:00;LMAO", pytest.raises(ValueError))]
-                         )
+                         ("1;0:00;LMAO", pytest.raises(ValueError))
+                         ]
+)
 def test_parse_measurement_regular_line(zahl, erwartet):
-    assert parse_measurement(zahl) == erwartet
+    if isinstance(erwartet, tuple):
+        assert parse_measurement(zahl) == erwartet
+    else:
+        with erwartet:
+            parse_measurement(zahl)
 
 
 def test_filter_by_temperature_regular_values():
@@ -71,6 +78,7 @@ def test_filter_by_temperature_regular_values():
         ("Köln", 600, 20.0),
         ("Düsseldorf", 723, 18.5)
     )
+    
     assert measurements == (
         ("Köln", 600, 10.0),
         ("Düsseldorf", 720, 18.5),
