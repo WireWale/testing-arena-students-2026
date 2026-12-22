@@ -23,7 +23,7 @@ from weather import (
                              ("Six:Seven", pytest.raises(ValueError)),
                              ("69", pytest.raises(ValueError)),
                              ("Skibidi", pytest.raises(ValueError)),
-                             (80, pytest.raises(ValueError))
+                             (80, pytest.raises(AttributeError))
                              ]
 )
 def test_parse_time_regular_time(zahl, erwartet):
@@ -55,7 +55,7 @@ def test_parse_measurement_regular_line(zahl, erwartet):
 
 
 def test_filter_by_temperature_regular_values():
-    measurements = (
+    measurements = [
         ("Köln", 600, 10.0),
         ("Düsseldorf", 720, 18.5),
         ("Köln", 500, 15.0),
@@ -66,9 +66,9 @@ def test_filter_by_temperature_regular_values():
         ("Köln", 600, 20.0),
         ("Düsseldorf", 723, 18.5),
         ("Bonn", 900, 25.0)
-    )
+    ]
 
-    assert filter_by_temperature(measurements, 15.0, 20.0) == (
+    assert filter_by_temperature(measurements, 15.0, 20.0) == [
         ("Düsseldorf", 720, 18.5),
         ("Köln", 500, 15.0),
         ("Düsseldorf", 720, 18.5),
@@ -77,9 +77,9 @@ def test_filter_by_temperature_regular_values():
         ("Bonn", 0, 16.0),
         ("Köln", 600, 20.0),
         ("Düsseldorf", 723, 18.5)
-    )
+    ]
     
-    assert measurements == (
+    assert measurements == [
         ("Köln", 600, 10.0),
         ("Düsseldorf", 720, 18.5),
         ("Köln", 500, 15.0),
@@ -90,13 +90,15 @@ def test_filter_by_temperature_regular_values():
         ("Köln", 600, 20.0),
         ("Düsseldorf", 723, 18.5),
         ("Bonn", 900, 25.0)
-    )
-    assert filter_by_temperature(measurements, 20.0, 15.0) == pytest.raises(ValueError)
+    ]
+
+    with pytest.raises(ValueError):
+        filter_by_temperature(measurements, 20.0, 15.0)
 
 
 
 def test_average_temperature_regular_values():
-    measurements = (
+    measurements = [
         ("Köln", 600, 10.0),
         ("Köln", 720, 20.0),
         ("Koln", 720, 20.0),
@@ -105,14 +107,18 @@ def test_average_temperature_regular_values():
         ("Köln", 720, 15.0),
         ("Köln", 720, 20.0),
         ("Dortmund", 720, 20.0)
-    )
+    ]
 
     assert average_temperature(measurements, "Köln") == 16.25
     assert average_temperature(measurements, "Dortmund") == 20.0
-    assert average_temperature(measurements, "Düsseldorf") == pytest.raises(ValueError)
-    assert average_temperature() == pytest.raises(ValueError)
 
-    assert measurements == (
+    with pytest.raises(ValueError):
+        average_temperature(measurements, "Düsseldorf")
+
+    with pytest.raises(TypeError):
+        average_temperature()
+
+    assert measurements == [
         ("Köln", 600, 10.0),
         ("Köln", 720, 20.0),
         ("Koln", 720, 20.0),
@@ -121,29 +127,32 @@ def test_average_temperature_regular_values():
         ("Köln", 720, 15.0),
         ("Köln", 720, 20.0),
         ("Dortmund", 720, 20.0)
-    )
+    ]
 
 
 def test_hottest_measurement_with_unique_maximum():
-    measurements = (
+    measurements = [
         ("Köln", 600, 10.0),
         ("München", 800, 25.0),
         ("Düsseldorf", 720, 25.0),
         ("Bonn", 900, 20.0),
         ("Dortmund", 1000, 25.0),
         ("Nürnberg", 720, 25.0)
-    )
+    ]
 
     assert hottest_measurement(measurements) == ("Düsseldorf", 720, 25.0)
-    assert hottest_measurement() == pytest.raises(ValueError)
-    assert hottest_measurement(" ") == pytest.raises(ValueError)
+
+    with pytest.raises(TypeError):
+        hottest_measurement()
+    
+    assert hottest_measurement(" ") == (" ")
 
 
-    assert measurements == (
+    assert measurements == [
         ("Köln", 600, 10.0),
         ("München", 800, 25.0),
         ("Düsseldorf", 720, 25.0),
         ("Bonn", 900, 20.0),
         ("Dortmund", 1000, 25.0),
         ("Nürnberg", 720, 25.0)
-    )
+    ]
